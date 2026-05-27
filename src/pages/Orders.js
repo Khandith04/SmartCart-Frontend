@@ -1,51 +1,55 @@
-import { useEffect, useState } from "react";
-import API from "../services/api";
+import { Link } from "react-router-dom";
 
-function Orders() {
+function Orders(){
 
-  const [orders, setOrders] = useState([]);
+return(
 
-  const getOrders = async () => {
-    try {
+<div className="orders-container">
 
-      const response = await API.get("/orders");
+<div className="orders-card">
 
-      setOrders(response.data);
+<div className="success-icon">
 
-    } catch (error) {
-      console.error("Error fetching orders:", error);
-    }
-  };
+✅
 
-  useEffect(() => {
-    getOrders();
-  }, []);
+</div>
 
-  return (
-    <div style={{ padding: "40px" }}>
+<h1>
 
-      <h2>Orders</h2>
+Order Placed Successfully
 
-      {orders.length === 0 ? (
-        <p>No Orders Found</p>
-      ) : (
-        orders.map((order) => (
-          <div key={order.id}>
+</h1>
 
-            <h3>{order.customerName}</h3>
+<p>
 
-            <p>Total: ₹ {order.totalAmount}</p>
+Thank you for shopping with SmartCart
 
-            <p>Status: {order.status}</p>
+</p>
 
-            <hr />
+<p>
 
-          </div>
-        ))
-      )}
+Your order is being processed and will be delivered soon.
 
-    </div>
-  );
+</p>
+
+<Link to="/collection">
+
+<button
+className="continue-btn"
+>
+
+Continue Shopping
+
+</button>
+
+</Link>
+
+</div>
+
+</div>
+
+)
+
 }
 
 export default Orders;

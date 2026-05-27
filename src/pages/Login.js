@@ -1,61 +1,304 @@
 import { useState } from "react";
-import API from "../services/api";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
-function Login() {
+function Login(){
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+const navigate=
+useNavigate();
 
-  const navigate = useNavigate();
+const [isRegister,setIsRegister]=
+useState(false);
 
-  const login = async () => {
+const [formData,setFormData]=
+useState({
 
-    try {
+username:"",
+email:"",
+password:""
 
-      const response = await API.post("/auth/login", {
-        email,
-        password,
-      });
+});
 
-      localStorage.setItem("token", response.data);
+const handleChange=(e)=>{
 
-      alert("Login Successful");
+setFormData({
 
-      navigate("/products");
+...formData,
+[e.target.name]:
+e.target.value
 
-    } catch (error) {
-      alert("Invalid Credentials");
-    }
-  };
+});
 
-  return (
-    <div style={{ padding: "40px" }}>
-      <h2>Login</h2>
+};
 
-      <input
-        type="email"
-        placeholder="Enter Email"
-        onChange={(e) => setEmail(e.target.value)}
-      />
+const validatePassword=(password)=>{
 
-      <br /><br />
+const strongPassword=
 
-      <input
-        type="password"
-        placeholder="Enter Password"
-        onChange={(e) => setPassword(e.target.value)}
-      />
+/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
 
-      <br /><br />
+return strongPassword.test(
+password
+);
 
-      <button onClick={login}>Login</button>
+};
 
-      <br /><br />
+const handleSubmit=()=>{
 
-      <Link to="/register">New User? Register</Link>
-    </div>
-  );
+const users=
+
+JSON.parse(
+localStorage.getItem(
+"users"
+)
+) || [];
+
+if(isRegister){
+
+if(
+formData.username==="" ||
+formData.email==="" ||
+formData.password===""
+
+){
+
+alert(
+"Fill all fields"
+);
+
+return;
+
+}
+
+if(
+!validatePassword(
+formData.password
+)
+){
+
+alert(
+"Password needs uppercase, lowercase, number, special character and 8+ length"
+);
+
+return;
+
+}
+
+const existingUser=
+
+users.find(
+(user)=>
+
+user.email===
+formData.email
+
+);
+
+if(existingUser){
+
+alert(
+"User already exists"
+);
+
+return;
+
+}
+
+users.push(
+formData
+);
+
+localStorage.setItem(
+
+"users",
+JSON.stringify(users)
+
+);
+
+alert(
+"Registration Successful"
+);
+
+setIsRegister(false);
+
+}
+
+else{
+
+const user=
+
+users.find(
+
+(user)=>
+
+user.email===
+formData.email &&
+
+user.password===
+formData.password
+
+);
+
+if(user){
+
+localStorage.setItem(
+"loggedUser",
+JSON.stringify(user)
+);
+
+alert(
+"Login Successful"
+);
+
+navigate("/");
+
+}
+
+else{
+
+alert(
+"Invalid Credentials"
+);
+
+}
+
+}
+
+};
+
+return(
+
+<div className="login-container">
+
+<div className="login-card">
+
+<h1>
+
+{
+
+isRegister
+
+?
+
+"Register"
+
+:
+
+"Login"
+
+}
+
+</h1>
+
+{
+
+isRegister &&
+
+<input
+
+type="text"
+
+name="username"
+
+placeholder=
+"Username"
+
+value=
+{formData.username}
+
+onChange=
+{handleChange}
+
+/>
+
+}
+
+<input
+
+type="email"
+
+name="email"
+
+placeholder=
+"Email"
+
+value=
+{formData.email}
+
+onChange=
+{handleChange}
+
+/>
+
+<input
+
+type="password"
+
+name="password"
+
+placeholder=
+"Password"
+
+value=
+{formData.password}
+
+onChange=
+{handleChange}
+
+/>
+
+<button
+onClick={handleSubmit}
+>
+
+{
+
+isRegister
+
+?
+
+"Register"
+
+:
+
+"Login"
+
+}
+
+</button>
+
+<p
+className="toggle-text"
+onClick={()=>
+
+setIsRegister(
+!isRegister
+)
+
+}
+>
+
+{
+
+isRegister
+
+?
+
+"Already have account? Login"
+
+:
+
+"New user? Register"
+
+}
+
+</p>
+
+</div>
+
+</div>
+
+);
+
 }
 
 export default Login;

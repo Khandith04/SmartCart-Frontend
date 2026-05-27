@@ -1,0 +1,22 @@
+.navbar{
+display:flex;
+justify-content:space-between;
+padding:20px;
+background:#0f172a;
+}
+
+.logo{
+font-size:25px;
+font-weight:bold;
+color:white;
+}
+
+.nav-links{
+display:flex;
+gap:20px;
+}
+
+.nav-links a{
+color:white;
+text-decoration:none;
+}

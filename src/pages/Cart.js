@@ -1,81 +1,212 @@
-import { useEffect, useState } from "react";
-import API from "../services/api";
+import { useEffect,useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-function Cart() {
+import API from "../services/api";
 
-  const [cartItems, setCartItems] = useState([]);
+function Cart(){
 
-  const navigate = useNavigate();
+const [cartItems,
+setCartItems]
 
-  const getCartItems = async () => {
-    try {
-      const response = await API.get("/cart");
-      setCartItems(response.data);
-    } catch (error) {
-      console.error("Error fetching cart items:", error);
-    }
-  };
+=useState([]);
 
-  const placeOrder = async () => {
-    try {
+const navigate=
+useNavigate();
 
-      let total = 0;
+useEffect(()=>{
 
-      cartItems.forEach((item) => {
-        total += item.price * item.quantity;
-      });
+getCartItems();
 
-      await API.post("/orders", {
-        customerName: "Thara",
-        totalAmount: total,
-        status: "PLACED",
-      });
+},[]);
 
-      alert("Order Placed Successfully");
+const getCartItems=
+async()=>{
 
-      navigate("/orders");
+try{
 
-    } catch (error) {
-      console.error("Error placing order:", error);
-    }
-  };
+const response=
+await API.get(
+"/cart"
+);
 
-  useEffect(() => {
-    getCartItems();
-  }, []);
+setCartItems(
+response.data
+);
 
-  return (
-    <div style={{ padding: "40px" }}>
+}
 
-      <h2>Cart Page</h2>
+catch(error){
 
-      {cartItems.length === 0 ? (
-        <p>Your cart is empty</p>
-      ) : (
-        cartItems.map((item) => (
-          <div key={item.id}>
+console.log(
+error
+);
 
-            <h3>{item.productName}</h3>
+}
 
-            <p>Quantity: {item.quantity}</p>
+};
 
-            <p>₹ {item.price}</p>
+const removeFromCart=
+async(id)=>{
 
-            <hr />
+try{
 
-          </div>
-        ))
-      )}
+await API.delete(
+`/cart/${id}`
+);
 
-      {cartItems.length > 0 && (
-        <button onClick={placeOrder}>
-          Place Order
-        </button>
-      )}
+getCartItems();
 
-    </div>
-  );
+}
+
+catch(error){
+
+console.log(
+error
+);
+
+}
+
+};
+
+let total=0;
+
+cartItems.forEach(
+(item)=>{
+
+total +=
+item.price *
+item.quantity;
+
+}
+);
+
+return(
+
+<div className="cart-container">
+
+<h1 className="cart-title">
+
+🛒 My Cart
+
+</h1>
+
+{
+
+cartItems.length===0
+
+?
+
+<div className="empty-cart">
+
+<h2>
+
+Cart Empty
+
+</h2>
+
+<p>
+
+Add products from Collection
+
+</p>
+
+</div>
+
+:
+
+cartItems.map(
+(item)=>(
+
+<div
+key={item.id}
+className="cart-card"
+>
+
+<div className="product-details">
+
+<h2>
+
+{item.productName}
+
+</h2>
+
+<p>
+
+Quantity :
+{item.quantity}
+
+</p>
+
+<p>
+
+₹ {item.price}
+
+</p>
+
+</div>
+
+<button
+className="remove-btn"
+
+onClick={()=>
+
+removeFromCart(
+item.id
+)
+
+}
+
+>
+
+Remove
+
+</button>
+
+</div>
+
+))
+
+}
+
+{
+
+cartItems.length>0 &&
+
+<div
+className="checkout-box"
+>
+
+<h2>
+
+Total : ₹ {total}
+
+</h2>
+
+<button
+className="checkout-btn"
+
+onClick={()=>
+
+navigate(
+"/checkout"
+)
+
+}
+
+>
+
+Proceed To Checkout
+
+</button>
+
+</div>
+
+}
+
+</div>
+
+);
+
 }
 
 export default Cart;
